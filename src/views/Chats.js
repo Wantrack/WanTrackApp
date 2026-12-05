@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import NotificationAlert from "react-notification-alert";
 import Loader from '../components/Loader/Loader';
 import TablePagination from '../components/Pagination/TablePagination';
@@ -127,8 +128,16 @@ function selectedCompanyParam(companies, selectedCompanyIds) {
 }
 
 function Chats() {
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const qCampaign = searchParams.get('qCampaign') || '';
+    const qKeywords = searchParams.get('qKeywords') || '';
+    const qSpeaker = searchParams.get('qSpeaker') || '';
+    const qLabel = searchParams.get('qLabel') || '';
+    const queryCompanyIds = searchParams.get('companyIds') || '';
+    const queryFilterActive = Boolean(qCampaign || qKeywords);
     const [searchValue, setSearchValue] = React.useState('');
-    const [debouncedSearch, setDebouncedSearch] = React.useState('');
+    const [appliedSearch, setAppliedSearch] = React.useState('');
     const isAdmin = isAdminUser(getUserInfo());
     const [assignmentEnabled, setAssignmentEnabled] = React.useState(false);
     const [filter, setFilter] = React.useState('all');
@@ -189,10 +198,10 @@ function Chats() {
         }
     }, [companyParam, lineParam, sendNotification]);
 
-    React.useEffect(() => {
-        const timeout = setTimeout(() => setDebouncedSearch(searchValue.trim()), 350);
-        return () => clearTimeout(timeout);
-    }, [searchValue]);
+    const applyNameSearch = (event) => {
+        event.preventDefault();
+        setAppliedSearch(searchValue.trim());
+    };
 
     React.useEffect(() => {
         if (isAdmin) {
@@ -211,7 +220,9 @@ function Chats() {
             setAssignmentEnabled(enabled);
             if (!filterInitialized.current) {
                 filterInitialized.current = true;
-                setFilter(enabled ? 'active' : 'all');
+                const params = new URLSearchParams(window.location.search);
+                const hasQuery = params.get('qCampaign') || params.get('qKeywords');
+                if (!hasQuery) setFilter(enabled ? 'active' : 'all');
             }
         }).catch(() => {
             if (!cancelled) {
@@ -235,6 +246,14 @@ function Chats() {
                 return;
             }
             const available = new Set(rows.map((company) => String(company.idcompany)));
+            const queryCompanies = new URLSearchParams(window.location.search).get('companyIds');
+            if (queryCompanies) {
+                const next = queryCompanies.split(',').map((id) => id.trim()).filter((id) => available.has(id));
+                if (next.length > 0) {
+                    setSelectedCompanyIds(next);
+                    return;
+                }
+            }
             let stored = null;
             try {
                 stored = JSON.parse(sessionStorage.getItem('wantrack.chatCompanies') || 'null');
@@ -308,15 +327,38 @@ function Chats() {
             page,
             pageSize,
         });
-        if (debouncedSearch) params.set('search', debouncedSearch);
+        if (appliedSearch) params.set('search', appliedSearch);
         if (filter) params.set('filter', filter);
         if (isAdmin) params.set('allCompanies', 'true');
-        if (companyParam !== null) params.set('companyIds', companyParam);
+        if (queryFilterActive && isAdmin && queryCompanyIds) params.set('companyIds', queryCompanyIds);
+        else if (companyParam !== null) params.set('companyIds', companyParam);
         if (lineParam !== null) params.set('phoneNumberIds', lineParam);
+        if (queryFilterActive) {
+            if (qCampaign) params.set('qCampaign', qCampaign);
+            if (qKeywords) params.set('qKeywords', qKeywords);
+            if (qSpeaker) params.set('qSpeaker', qSpeaker);
+        }
         return `${constants.apiurl}/api/chats?${params.toString()}`;
-    }, [debouncedSearch, filter, refreshKey, isAdmin, companyParam, lineParam]);
+    }, [appliedSearch, filter, refreshKey, isAdmin, companyParam, lineParam, queryFilterActive, queryCompanyIds, qCampaign, qKeywords, qSpeaker]);
 
-    const pagination = useServerPagination(buildUrl, [debouncedSearch, filter, refreshKey, companyParam, lineParam], 40);
+    const pagination = useServerPagination(buildUrl, [appliedSearch, filter, refreshKey, companyParam, lineParam, queryFilterActive, queryCompanyIds, qCampaign, qKeywords, qSpeaker], 40);
+
+    React.useEffect(() => {
+        const raw = sessionStorage.getItem('wantrack.openChat');
+        if (!raw) return undefined;
+        let target = null;
+        try {
+            target = JSON.parse(raw);
+        } catch (error) {
+            target = null;
+        }
+        if (!target?.phone) return undefined;
+        const match = pagination.paginatedItems.find((chat) => chat.phone === target.phone && String(chat.phoneNumberId) === String(target.phoneNumberId));
+        if (!match) return undefined;
+        setSelected(match);
+        sessionStorage.removeItem('wantrack.openChat');
+        return undefined;
+    }, [pagination.paginatedItems]);
 
     React.useEffect(() => {
         if (!isAdmin && !assignmentEnabled) {
@@ -492,7 +534,7 @@ function Chats() {
     const lineSummary = selectionSummary(selectedLineIds, phoneLines, (line) => line.phoneNumberId, (line) => lineLabel(line, linesSpanCompanies), { all: 'Todos', none: 'Ninguno', one: 'número', many: 'números' });
     const activeStatus = FILTERS.find((item) => item.id === filter)?.label || 'Todos';
     const filterParts = [];
-    if (searchValue.trim()) filterParts.push(`"${searchValue.trim()}"`);
+    if (appliedSearch) filterParts.push(`"${appliedSearch}"`);
     if (companies.length > 1 && companySummary !== 'Todas') filterParts.push(companySummary);
     if (phoneLines.length > 1 && lineSummary !== 'Todos') filterParts.push(lineSummary);
     if (filter !== 'all') filterParts.push(activeStatus);
@@ -514,6 +556,16 @@ function Chats() {
                         </button>
                     ) : null}
                 </div>
+                {queryFilterActive && (
+                    <div className="wa-query-banner">
+                        <div>
+                            <strong>Filtro de consulta</strong>
+                            <span>{qLabel || 'Resultados de la búsqueda'}</span>
+                            <em>{pagination.totalItems} chats</em>
+                        </div>
+                        <button type="button" onClick={() => navigate('/admin/chatsws', { replace: true })}>Quitar filtro</button>
+                    </div>
+                )}
                 {assignmentsOpen && (isAdmin || assignmentEnabled) && (
                     <div className="wa-assign-panel">
                         <div className="wa-assign-panel-head">
@@ -541,7 +593,7 @@ function Chats() {
                     </div>
                     {filtersOpen && (
                         <div className="wa-inbox-filter-body">
-                            <div className="wa-inbox-search">
+                            <form className="wa-inbox-search" onSubmit={applyNameSearch}>
                                 <i className="fa fa-search" />
                                 <input
                                     type="text"
@@ -549,7 +601,8 @@ function Chats() {
                                     value={searchValue}
                                     onChange={(event) => setSearchValue(event.target.value)}
                                 />
-                            </div>
+                                <button type="submit">Buscar</button>
+                            </form>
                             <div className="wa-inbox-filters">
                                 {FILTERS.map((item) => (
                                     <button key={item.id || 'all'} type="button" className={filter === item.id ? 'active' : ''} onClick={() => setFilter(item.id)}>
@@ -630,7 +683,7 @@ function Chats() {
                                         <strong>{chatTitle(chat)}</strong>
                                         <span>{relativeTime(chat.last_creationdate)}</span>
                                     </div>
-                                    <div className="wa-inbox-preview">{chat.last_message_preview || chatSubtitle(chat) || chat.phone}</div>
+                                    <div className="wa-inbox-preview">{(queryFilterActive && chat.search_snippet) || chat.last_message_preview || chatSubtitle(chat) || chat.phone}</div>
                                     <div className="wa-inbox-meta">
                                         <em className={`wa-status ${chat.status || 'bot'}`}>{statusLabel(chat.status)}</em>
                                         {phoneLines.length > 1 ? <span className="wa-line-chip">{lineLabel(chat)}</span> : null}
