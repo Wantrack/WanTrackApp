@@ -15,6 +15,7 @@ import DashboardConversation from "views/DashboardConversation";
 import Feelings from "views/Feelings";
 import FacebookSignUp from "views/FacebookSignUp";
 import Chats from "views/Chats";
+import ChatQuery from "views/ChatQuery";
 import Chat from "views/Chat";
 import Summary from "views/Summary";
 import WebHooks from "views/WebHooks";
@@ -77,6 +78,14 @@ var routes = [
     name: "Chat",
     icon: "tim-icons icon-chat-33",
     component: < Chats/>,
+    layout: "/admin",
+    idText: '15'
+  },
+  {
+    path: "/chatquery",
+    name: "Consultas",
+    icon: "tim-icons icon-zoom-split",
+    component: <ChatQuery />,
     layout: "/admin",
     idText: '15'
   },
