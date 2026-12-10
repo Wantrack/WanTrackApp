@@ -122,7 +122,7 @@ export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
         <thead><tr><th>Invitado</th><th>Teléfono</th><th>Cupos</th><th>Mesa</th><th>Estado</th><th>Envío registrado</th><th>Confirmación registrada</th><th>Acciones</th></tr></thead>
         <tbody>{data.items.map(guest => <tr key={guest.id}>
           <td>{guest.fullName}</td><td>{guest.phone || '—'}</td><td>{guest.seats}</td><td>{guest.tableLabel || '—'}</td>
-          <td><Badge color={guest.invitationSendStatus == null ? 'warning' : 'secondary'}>
+          <td><Badge color={guest.invitationSendStatus == null ? 'warning' : 'primary'}>
             {sendStatusLabels[guest.invitationSendStatus ?? 'not_sent'] ?? guest.invitationSendStatus}
           </Badge></td>
           <td>{guest.invitationSentAt || '—'}</td><td>{guest.confirmedAt || '—'}</td>
