@@ -4,7 +4,7 @@
 const normalizeUrl = (url) => url.trim().replace(/\/$/, '');
 
 const defaultApiUrl = process.env.NODE_ENV === 'development'
-    ? 'http://localhost:80'
+    ? 'http://localhost:8080'
     : 'https://wantrackapi.com';
 
 const apiUrl = normalizeUrl(

@@ -1,4 +1,5 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Alert, Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
 import { eventsApi, guestPhoneError } from '../../services/eventsApi';
 import EventField from './EventFields';
@@ -13,7 +14,7 @@ async function loadPending(eventId) {
   return [...pending.values()];
 }
 
-export default function SendInvitations({ eventId, onSent, ref }) {
+export default function SendInvitations({ eventId, onSent, ref, headerTarget, saving }) {
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState(null);
   const [saved, setSaved] = useState(null);
@@ -148,8 +149,7 @@ export default function SendInvitations({ eventId, onSent, ref }) {
       };
     },
   }));
-  return <div className="mb-4">
-    <h6>Configuración de invitaciones por WhatsApp</h6>
+  return <>
     {configLoading && <p role="status">Cargando configuración…</p>}
     {configError && <Alert color="danger">{configError}{!options && <Button type="button" size="sm" onClick={() => loadSettings()}>Reintentar</Button>}</Alert>}
     {options && <>
@@ -173,9 +173,18 @@ export default function SendInvitations({ eventId, onSent, ref }) {
         </EventField>
         {accountId && !templates.length && <p>No hay plantillas vinculadas a esta cuenta. Revisa la cuenta asignada en Plantillas de WhatsApp.</p>}
       </fieldset>
-      <p className="text-muted">La selección se guarda con el evento.</p>
     </>}
-    {eventId && <Button color="primary" type="button" onClick={show} disabled={!ready || open}>Enviar invitaciones</Button>}
+    {eventId && <>
+      {headerTarget && createPortal(
+        <Button color="secondary" type="button" onClick={show} disabled={!ready || open || saving}>Enviar invitaciones</Button>,
+        headerTarget
+      )}
+      <div className="text-right">
+        <Button color="primary" type="button" onClick={show} disabled={!ready || open}>
+          {headerTarget ? 'Enviar invitaciones ahora' : 'Enviar invitaciones'}
+        </Button>
+      </div>
+    </>}
     {open && <Modal isOpen toggle={toggle} backdrop={busy ? 'static' : true} keyboard={!busy}>
       <ModalHeader toggle={busy ? undefined : toggle}>Enviar invitaciones por WhatsApp</ModalHeader>
       <ModalBody>
@@ -202,5 +211,5 @@ export default function SendInvitations({ eventId, onSent, ref }) {
         </Button>}
       </ModalFooter>
     </Modal>}
-  </div>;
+  </>;
 }
