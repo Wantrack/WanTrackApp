@@ -125,3 +125,17 @@ it('reports an incomplete invitation configuration before saving the event', asy
   expect(eventsApi.save).not.toHaveBeenCalled();
   expect(container.textContent).toContain('Selecciona una cuenta de WhatsApp y una plantilla para guardar');
 });
+
+it('returns to details when saving from another section with a missing required field', async () => {
+  await render('/admin/event');
+  const botTab = container.querySelector('[aria-controls="event-bot"]');
+  const saveButton = container.querySelector('button[form="event-editor-form"]');
+  await act(async () => botTab.click());
+  expect(container.querySelector('#event-details').hidden).toBe(true);
+
+  await act(async () => saveButton.click());
+
+  expect(container.querySelector('#event-details').hidden).toBe(false);
+  expect(container.querySelector('#event-bot').hidden).toBe(true);
+  expect(eventsApi.save).not.toHaveBeenCalled();
+});

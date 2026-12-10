@@ -85,4 +85,6 @@ Event fields include type (selected from the existing catalog), venue, date/time
 
 Events and invitation selectors use native `select.form-control`, matching the existing dashboard styles. Type creation is not offered in the event editor.
 
+The event editor groups fields into Detalles del evento, Bot y WhatsApp, and Invitaciones. Panels stay mounted so switching sections preserves edits, filters, and pagination. The header offers save and the same WhatsApp send confirmation available in the settings panel. Saving with an invalid detail field reveals its panel for correction. The invitation summary uses the filtered result count and labels seat and pending counts by page when the result spans multiple pages.
+
 Guest creation/editing requires a nonblank name and a digits-only international phone including its country calling code. `libphonenumber-js/max` validates the explicitly international value without a default country; the original digit string is sent unchanged. The form displays Spanish validation errors (both required messages when both fields are empty) and keeps entered values without calling the API on failure. Existing guests without a valid phone must correct it before saving from this UI.
