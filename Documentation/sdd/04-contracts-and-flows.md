@@ -106,6 +106,8 @@ Menu module 26 → `/admin/events` → POST `/events/graphql`, query `events(pag
 
 Invitations use `guests(filter: {eventId, search, confirmationStatus}, page)`; search matches **full name only** in the current repository. `createGuest` receives eventId, fullName, integer seats, status, required international phone and optional table/comments/sent date. `updateGuest` omits an unchanged confirmationStatus and always omits confirmedAt so unrelated edits do not reset it. Changed status delegates timestamp handling to the backend (PENDING clears it; other statuses use database NOW). Optional text/date fields can be cleared. The browser requires name and phone on create/edit, validates digits-only international phone numbers using libphonenumber-js/max, and sends the phone string unchanged. The public backend contract still permits nullable phone for other consumers; this change only validates the Eventos form.
 
+The invitations table requests and filters by `invitationSendStatus`, sourced from `evt_invitation_sends.status` for the matching guest and event. Rows without a send record appear as Sin registro de envío. The guest edit form uses `confirmationStatus` for the RSVP.
+
 GraphQL errors, network failures and missing-event results are surfaced separately from empty lists. GraphQL event and guest operations remain intentionally public. The invitation send workflow below is a separate authenticated REST operation. Existing timeline JSON is not sent by the editor and remains intact on updates. Regression tests use synthetic fixtures only; no live API, database or provider is exercised.
 
 

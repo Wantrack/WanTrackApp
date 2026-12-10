@@ -10,7 +10,8 @@ jest.mock('../../services/eventsApi', () => ({
 jest.mock('../../config/https', () => ({ axios: { post: jest.fn() } }));
 let container, root;
 const guest = { id: '7', eventId: '42', fullName: 'Invitado de prueba', seats: 2,
-  confirmationStatus: 'CONFIRMED', confirmedAt: '2026-11-01 15:00:00', phone: '573001234567', invitationSentAt: null };
+  confirmationStatus: 'CONFIRMED', confirmedAt: '2026-11-01 15:00:00', phone: '573001234567',
+  invitationSentAt: null, invitationSendStatus: 'open' };
 function button(label) { return [...container.querySelectorAll('button')].find(button => button.textContent === label); }
 async function render() {
   await act(async () => root.render(<EventGuests eventId="42" />));
@@ -24,6 +25,19 @@ beforeEach(() => {
   eventsApi.saveGuest.mockResolvedValue(guest);
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); jest.useRealTimers(); });
+
+it('shows and filters by send status independently from the guest confirmation', async () => {
+  await render();
+  const sendStatus = container.querySelector('tbody tr td:nth-child(5)');
+  expect(sendStatus.textContent).toBe('Abierta');
+  await act(async () => {
+    const filter = container.querySelector('#events-guestStatus');
+    filter.value = 'open';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await act(async () => jest.advanceTimersByTime(250));
+  expect(eventsApi.guests).toHaveBeenLastCalledWith('42', 1, '', '', 'open');
+});
 
 it('saves guest edits within the event and preserves unchanged confirmation timestamps', async () => {
   await render();

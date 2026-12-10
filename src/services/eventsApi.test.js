@@ -32,6 +32,15 @@ it('scopes paginated guest filters to the current event', async () => {
   });
 });
 
+it('requests and filters invitation send status without changing the confirmation filter', async () => {
+  axios.post.mockResolvedValue({ data: { data: { guests: { items: [], total: 0, page: 1, pageSize: 10 } } } });
+  await eventsApi.guests('42', 1, '', '', 'not_sent');
+  expect(axios.post.mock.calls[0][1]).toEqual({
+    query: expect.stringContaining('invitationSendStatus'),
+    variables: { filter: { eventId: '42', search: '', invitationSendStatus: 'not_sent' }, page: { page: 1, pageSize: 10 } },
+  });
+});
+
 it('uses distinct create/update input types and sends ids as variables', async () => {
   axios.post.mockResolvedValueOnce({ data: { data: { createEvent: { id: '5' } } } })
     .mockResolvedValueOnce({ data: { data: { updateEvent: { id: '5' } } } });
