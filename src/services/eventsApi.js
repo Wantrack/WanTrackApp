@@ -40,9 +40,12 @@ export const eventsApi = {
   save: (id, input) => id
     ? request(`mutation($id: ID!, $input: EventUpdateInput!) { updateEvent(id: $id, input: $input) { ${eventFields} } }`, { id, input }, 'updateEvent')
     : request(`mutation($input: EventInput!) { createEvent(input: $input) { ${eventFields} } }`, { input }, 'createEvent'),
-  guests: (eventId, page = 1, search = '', confirmationStatus = '') => request(`query($filter: GuestFilter, $page: PageInput) {
-    guests(filter: $filter, page: $page) { items { ${guestFields} } total page pageSize }
-  }`, { filter: { eventId, search, ...(confirmationStatus ? { confirmationStatus } : {}) }, page: { page, pageSize: 10 } }, 'guests'),
+  guests: (eventId, page = 1, search = '', confirmationStatus = '', invitationSendStatus = '') => request(`query($filter: GuestFilter, $page: PageInput) {
+    guests(filter: $filter, page: $page) { items { ${guestFields} invitationSendStatus } total page pageSize }
+  }`, {
+    filter: { eventId, search, ...(confirmationStatus && { confirmationStatus }), ...(invitationSendStatus && { invitationSendStatus }) },
+    page: { page, pageSize: 10 },
+  }, 'guests'),
   saveGuest: (id, input) => id
     ? request(`mutation($id: ID!, $input: GuestUpdateInput!) { updateGuest(id: $id, input: $input) { ${guestFields} } }`, { id, input }, 'updateGuest')
     : request(`mutation($input: GuestInput!) { createGuest(input: $input) { ${guestFields} } }`, { input }, 'createGuest'),

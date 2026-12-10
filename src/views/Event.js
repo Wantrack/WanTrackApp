@@ -113,7 +113,7 @@ export default function Event() {
           {sections.map(([key, label]) => <Button key={key} type="button" size="sm"
             color={section === key ? 'primary' : 'secondary'} className="mr-2"
             aria-pressed={section === key} aria-controls={'event-' + key} onClick={() => setSection(key)}>
-            {label}{key === 'guests' && guestCount !== null && <Badge color="secondary" className="ml-2">{guestCount}</Badge>}
+            {label}{key === 'guests' && guestCount !== null && <Badge color="primary" className="ml-2">{guestCount}</Badge>}
           </Button>)}
         </nav>
         <small className="text-muted">Campos marcados con * son obligatorios</small>

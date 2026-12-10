@@ -4,6 +4,14 @@ import { eventsApi, emptyGuest, guestInput, confirmationLabels } from '../../ser
 import EventField from './EventFields';
 import PageControls from './PageControls';
 
+const sendStatusLabels = {
+  not_sent: 'Sin registro de envío',
+  processing: 'En procesamiento',
+  failed: 'Fallida',
+  sent: 'Enviada',
+  open: 'Abierta',
+};
+
 export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -23,7 +31,7 @@ export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
     setError('');
     // Debounce search and ignore results from previous filters/pages.
     const timer = setTimeout(() => {
-      eventsApi.guests(eventId, page, search, status)
+      eventsApi.guests(eventId, page, search, '', status)
         .then(result => {
           if (!active) return;
           setData(result);
@@ -62,7 +70,7 @@ export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
   const change = (key, value) => setForm(current => ({ ...current, [key]: value }));
   const showSummary = !loading && !error && data;
   const seats = showSummary && data.items.reduce((sum, guest) => sum + guest.seats, 0);
-  const pending = showSummary && data.items.filter(guest => guest.confirmationStatus === 'PENDING').length;
+  const unrecorded = showSummary && data.items.filter(guest => guest.invitationSendStatus == null).length;
   const pageLabel = showSummary && data.total > data.pageSize ? ' en esta página' : '';
   return <>
     <div className="d-flex justify-content-between align-items-center flex-wrap mb-3">
@@ -70,7 +78,7 @@ export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
         {showSummary && <>
           <Badge color="secondary" className="mr-2">Invitaciones: {data.total}</Badge>
           <Badge color="secondary" className="mr-2">Cupos{pageLabel}: {seats}</Badge>
-          <Badge color="warning">Pendientes{pageLabel}: {pending}</Badge>
+          <Badge color="warning">Sin registro de envío{pageLabel}: {unrecorded}</Badge>
         </>}
       </div>
       {!form && <Button color="primary" onClick={() => edit(null)}>Agregar invitación</Button>}
@@ -103,7 +111,7 @@ export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
       <Col md="4"><EventField name="guestStatus" label="Estado" type="select" value={status}
         onChange={(_, value) => { setStatus(value); setPage(1); }}>
         <option value="">Todos</option>
-        {Object.entries(confirmationLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        {Object.entries(sendStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </EventField></Col>
     </Row>
     {error && <Alert color="danger">{error} <Button size="sm" onClick={() => setRefresh(value => value + 1)}>Reintentar</Button></Alert>}
@@ -114,7 +122,9 @@ export default function EventGuests({ eventId, sendRevision, onTotalChange }) {
         <thead><tr><th>Invitado</th><th>Teléfono</th><th>Cupos</th><th>Mesa</th><th>Estado</th><th>Envío registrado</th><th>Confirmación registrada</th><th>Acciones</th></tr></thead>
         <tbody>{data.items.map(guest => <tr key={guest.id}>
           <td>{guest.fullName}</td><td>{guest.phone || '—'}</td><td>{guest.seats}</td><td>{guest.tableLabel || '—'}</td>
-          <td><Badge color={guest.confirmationStatus === 'PENDING' ? 'warning' : 'secondary'}>{confirmationLabels[guest.confirmationStatus]}</Badge></td>
+          <td><Badge color={guest.invitationSendStatus == null ? 'warning' : 'secondary'}>
+            {sendStatusLabels[guest.invitationSendStatus ?? 'not_sent'] ?? guest.invitationSendStatus}
+          </Badge></td>
           <td>{guest.invitationSentAt || '—'}</td><td>{guest.confirmedAt || '—'}</td>
           <td><Button size="sm" color="primary" disabled={!!form} onClick={() => edit(guest)}>Editar</Button></td>
         </tr>)}</tbody>
