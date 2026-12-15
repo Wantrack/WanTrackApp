@@ -58,7 +58,7 @@ function DashboardConversation(props) {
     "Eficiencia",
   ]);
   const [dataChart4, setDataChart4] = useState([0, 0, 0, 0, 0, 0]);
-  const [dataChart4Colorss] = useState(["#0AA3BB90"]);
+  const [dataChart4Colorss] = useState(["#2563eb90"]);
   const [dataChart5, setDataChart5] = useState([]);
   const [dataChart5Labels, setDataChart5Labels] = useState([]);
   const [callduration, setCallDuration] = useState(0);
@@ -100,7 +100,7 @@ function DashboardConversation(props) {
       {
         data: dataChart4,
         backgroundColor: dataChart4Colorss,
-        borderColor: "#0AA3BB90",
+        borderColor: "#2563eb90",
       },
     ],
   };
@@ -221,7 +221,7 @@ function DashboardConversation(props) {
           color: "#F5F5F5",
         },
         beginAtZero: true,
-        backdropColor: "#0AA3BB",
+        backdropColor: "#2563eb",
         min: 0, // Set minimum tick value to 1
         max: 5, // Set maximum tick value to 5
         ticks: {
@@ -535,7 +535,7 @@ function DashboardConversation(props) {
               <CardBody>     
                 <div className="table-responsive" style={{maxHeight:'300px', height:'300px', overflowY: 'auto'}}>
                   <Table>
-                    <thead style={{top:0, position: 'sticky', zIndex: '10000', backgroundColor: '#27293d'}}>
+                    <thead style={{top:0, position: 'sticky', zIndex: '10000', backgroundColor: '#12182a'}}>
                         <tr>
                         <th>#</th>
                         <th>Agente</th>

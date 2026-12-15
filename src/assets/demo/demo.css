@@ -194,7 +194,7 @@
 	height:60px;
 	bottom:280px;
 	right:40px;
-	background-color:#e14eca;
+	background-color:#2563eb;
 	color:#FFF;
 	border-radius:50px;
 	text-align:center;
@@ -207,7 +207,7 @@
 	height:60px;
 	bottom:200px;
 	right:40px;
-	background-color:#e14eca;
+	background-color:#2563eb;
 	color:#FFF;
 	border-radius:50px;
 	text-align:center;
@@ -221,7 +221,7 @@
 	height:60px;
 	bottom:120px;
 	right:40px;
-	background-color:#e14eca;
+	background-color:#2563eb;
 	color:#FFF;
 	border-radius:50px;
 	text-align:center;
@@ -234,7 +234,7 @@
 	height:60px;
 	bottom:40px;
 	right:40px;
-	background-color:#e14eca;
+	background-color:#2563eb;
 	color:#FFF;
 	border-radius:50px;
 	text-align:center;
@@ -860,7 +860,7 @@ nav[aria-label="pagination"] {
 }
 
 .table-pagination__controls .page-item.active .page-link {
-  background: #e14eca;
+  background: #2563eb;
   color: #fff;
   border: 0;
 }

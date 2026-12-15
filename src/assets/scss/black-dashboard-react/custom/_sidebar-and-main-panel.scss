@@ -18,7 +18,11 @@
 }
 .sidebar,
 .off-canvas-sidebar{
-  background: linear-gradient(0deg, #0AA3BB 0%, #2C2E76 100%);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(37, 99, 235, 0.35), transparent 55%),
+    radial-gradient(90% 60% at 100% 100%, rgba(16, 185, 129, 0.16), transparent 52%),
+    linear-gradient(180deg, #141845 0%, #0c1222 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   height: calc(100vh - 90px);
   width: 230px;
   position: fixed;
@@ -27,54 +31,73 @@
   z-index: 1;
   background-size: cover;
   background-position: center center;
-  display: block;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0px 0px 45px 0px rgba(0,0,0,0.6);
   margin-top: 80px;
   margin-left: 20px;
   border-radius: 0px 30px 0px 0px;
+  overflow: hidden;
+
+  > .sidebar-collapse-item {
+    flex: 0 0 auto;
+    padding: 12px 15px 0;
+  }
 
   .sidebar-wrapper{
     width: $full-width;
-    min-height: 100%;
-    max-height: calc(100vh - 90px);
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin-top: 0;
     z-index: 4;
     position: relative;
     overflow: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba($white, .55) rgba($white, .08);
+    scrollbar-color: rgba($white, .35) transparent;
 
     &::-webkit-scrollbar {
-      width: 7px;
+      width: 8px;
     }
 
     &::-webkit-scrollbar-track {
-      margin: 12px 0;
-      background: rgba($white, .08);
-      border-radius: 10px;
+      margin: 8px 0 12px;
+      background: transparent;
     }
 
     &::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, rgba($white, .8), rgba($white, .35));
+      border: 2px solid transparent;
       border-radius: 10px;
+      background: rgba($white, .35);
+      background-clip: padding-box;
     }
 
     &::-webkit-scrollbar-thumb:hover {
-      background: rgba($white, .9);
+      background: rgba($white, .55);
+      background-clip: padding-box;
     }
 
     .ps__rail-y {
-      width: 8px;
-      margin: 10px 3px;
-      background: rgba($white, .08) !important;
+      right: 8px !important;
+      left: auto !important;
+      width: 4px !important;
+      margin: 0;
+      background: transparent !important;
       border-radius: 10px;
       opacity: 1;
     }
 
     .ps__thumb-y {
-      right: 1px;
-      width: 6px;
-      background: rgba($white, .6);
+      right: 0 !important;
+      width: 4px !important;
+      background: rgba($white, .35) !important;
       border-radius: 10px;
+    }
+
+    .ps__rail-y:hover,
+    .ps__rail-y.ps--clicking {
+      background: transparent !important;
     }
 
     .dropdown .dropdown-backdrop{
@@ -168,16 +191,8 @@
     }
   }
 
-  .nav{
-    margin-top: 14px;
-    padding-bottom: 18px;
-    display: block;
-
-    .sidebar-collapse-item {
-      padding: 0 10px 8px;
-    }
-
-    .sidebar-collapse-button {
+  .sidebar-collapse-button,
+  .nav .sidebar-collapse-button {
       display: flex;
       align-items: center;
       width: 100%;
@@ -214,6 +229,11 @@
         transition: opacity .2s ease;
       }
     }
+
+  .nav{
+    margin-top: 8px;
+    padding-bottom: 18px;
+    display: block;
 
     .caret{
       top: 14px;
@@ -264,7 +284,7 @@
       }
 
       &.active > a:not([data-toggle="collapse"]){
-        background: rgba($white, 0.16);
+        background: rgba(16, 185, 129, 0.16);
 
         i,p{
           color: white;
@@ -277,7 +297,7 @@
           width: 6px;
           top: 22px;
           left: -4px;
-          background: $white;
+          background: #34d399;
           border-radius: 50%;
         }
       }
@@ -306,7 +326,7 @@
             width: 6px;
             top: 17px;
             left: -4px;
-            background: $white;
+            background: #34d399;
             border-radius: 50%;
           }
         }
@@ -426,7 +446,10 @@
   }
 
   &[data="blue"]{
-    background: linear-gradient(0deg, #0AA3BB -40%, #2C2E76 30%);
+    background:
+      radial-gradient(120% 80% at 0% 0%, rgba(37, 99, 235, 0.35), transparent 55%),
+      radial-gradient(90% 60% at 100% 100%, rgba(16, 185, 129, 0.16), transparent 52%),
+      linear-gradient(180deg, #141845 0%, #0c1222 100%);
   }
   &[data="green"]{
     @include linear-gradient($success-states, $success);
@@ -523,27 +546,29 @@
   position: relative;
   float: right;
   width: $full-width;
+  max-width: 100%;
+  overflow-x: hidden;
   min-height: 100vh;
-  border-top: 2px solid $primary;
-  background: linear-gradient($background-black, $background-states-black);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: $background-black;
+  background-image:
+    radial-gradient(at 12% 0%, rgba(37, 48, 133, 0.28) 0px, transparent 42%),
+    radial-gradient(at 92% 8%, rgba(16, 185, 129, 0.1) 0px, transparent 36%),
+    linear-gradient($background-black, $background-states-black);
 
   @include transitions (0.50s, cubic-bezier(0.685, 0.0473, 0.346, 1));
 
-  &[data="blue"]{
-    border-top: 2px solid $info;
-  }
-
-  &[data="green"]{
-    border-top: 2px solid $success;
-  }
-
+  &[data="blue"],
+  &[data="green"],
   &[data="primary"]{
-    border-top: 2px solid $primary;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   > .content {
-    padding: 90px 30px 30px 280px;
+    padding: 84px 30px 30px 280px;
     min-height: calc(100vh - 70px);
+    max-width: 100%;
+    overflow-x: auto;
   }
 
   > .navbar {
@@ -613,7 +638,7 @@
 
 
     .sidebar{
-      display: block;
+      display: flex;
       z-index: 1030;
       box-shadow: $sidebar-box-shadow;
 

@@ -267,7 +267,7 @@ function Dashboard(props) {
               <CardBody>     
                 <div className="table-responsive" style={{maxHeight:'300px', overflowY: 'auto'}}>
                   <Table>
-                    <thead style={{top:0, position: 'sticky', zIndex: '10000', backgroundColor: '#27293d'}}>
+                    <thead style={{top:0, position: 'sticky', zIndex: '10000', backgroundColor: '#12182a'}}>
                         <tr>
                         <th>#</th>
                         <th>Campaña</th>

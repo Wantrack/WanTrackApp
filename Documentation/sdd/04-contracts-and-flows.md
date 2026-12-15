@@ -12,6 +12,16 @@ All API paths are appended to `constants.apiurl`; Socket.IO uses `constants.urlI
 
 Profile responses include `iduser`, `idCompany`, `idroles`, roles and comma-separated module IDs; JWT authorization uses `idrol`. Preserve these casing/name differences until a coordinated migration. A second login invalidates the previous active session; the frontend currently lacks global handling of a later 401. Validation/export URLs place tokens in paths and can leak into logs/history.
 
+## Home search
+
+`GET /api/search?q=` requires a bearer session. The term must be 3 to 60 characters. Results never include chats or message text. Each row is `{ type, id, title, subtitle }`.
+
+The API loads the caller's modules from `rol_module`. Platform admins (`idrol` 1) can match every company. Other users are limited to `req.user.idCompany`, including the legacy `scatterlist.idcompnay` spelling. A type is queried only when the caller has its module: campaigns `9`, WhatsApp templates `5`, lead lists `24` (`scatterlist.isLead = 1`, name only), companies `2`, users `3` (name or email, never the password). The browser adds screen matches from the routes that same module list already shows, then opens the existing detail path and localStorage id for the selected row.
+
+## Notifications
+
+`GET /api/notifications` returns the company inbox. Platform admins receive every company. The list is newest first. A company user can delete one row or every row of that company. A platform admin can delete any row or the whole inbox. Opening the bell does not clear it. Besides a human handoff and a new chat assignment, the inbox also records four business events, and it skips a repeated text while that row is still unread: no agent is available for a new conversation, a WhatsApp template becomes approved or rejected in Meta, a campaign finishes with failed sends, and an event invitation is rejected or left unconfirmed. Successful sends and ordinary incoming messages stay out of the bell.
+
 ## List pagination
 
 Common list query: `?page=1&pageSize=10&search=example`. Many controllers return a bare array without pagination parameters, and `{ data, total, page, pageSize }` when paginated. The frontend hook handles both but treats a fetch failure as an empty list. Chat uses 25 rows per inbox page. Campaign contact detail pagination also has a legacy `pstart` contract; do not substitute the common convention without changing both sides.

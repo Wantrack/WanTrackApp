@@ -377,7 +377,7 @@ function WebHookMessage (props) {
             </Card>
           </Col>
         </Row>
-        <Link style={{backgroundColor: '#5e72e4'}} to="javascript:void(0)" title="Agregar accion" href="#" className={(webHook.userules == 1 ? 'show float-2' : 'hide float-2')} onClick={addRule}>
+        <Link style={{backgroundColor: '#2563eb'}} to="javascript:void(0)" title="Agregar accion" href="#" className={(webHook.userules == 1 ? 'show float-2' : 'hide float-2')} onClick={addRule}>
           <i className="fa-solid fa-plus my-float"></i>
         </Link>
         <Link to="javascript:void(0)" title="Guardar y cerrar" href="#" className="float" onClick={saveChanges}>

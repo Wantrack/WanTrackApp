@@ -82,6 +82,10 @@ var routes = [
     idText: '15'
   },
   {
+    type: 'separator',
+    idSep: '15'
+  },
+  {
     path: "/chatquery",
     name: "Consultas",
     icon: "tim-icons icon-zoom-split",
